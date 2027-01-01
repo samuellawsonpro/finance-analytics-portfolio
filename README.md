@@ -1,6 +1,6 @@
-# Finance & Analytics Portfolio
+# Technical Portfolio Code
 
-The Power Query and DAX code from Models 1–5 of my [Technical Portfolio](https://drive.google.com/drive/folders/1Iru-OvumlKSqvehAqxxL0A613gW6_Rhs?usp=sharing), with a folder for each model. The models run on simulated data. The full Excel and Power BI files are in the portfolio.
+The Power Query and DAX code from Models 1–5 of my [Technical Portfolio](https://drive.google.com/drive/folders/1Iru-OvumlKSqvehAqxxL0A613gW6_Rhs?usp=sharing), with a folder for each model. The models run on simulated data. The full Excel and Power BI files are in the Technical Portfolio.
 
 | Model | Question it answers | Code |
 |---|---|---|
