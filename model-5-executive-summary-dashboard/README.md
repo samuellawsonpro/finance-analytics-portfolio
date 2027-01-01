@@ -12,7 +12,7 @@ Power BI imports Model 2’s data model, adds a DAX calculated table for divisio
 
 ## Code
 
-- [power-query.m](power-query.m): 14 queries
+- [power-query.pq](power-query.pq): 14 queries
 - [measures.dax](measures.dax): 34 measures
 
 The data is simulated. The `DataFolder` parameter in the Power Query file holds the path to the source files.

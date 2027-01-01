@@ -12,7 +12,7 @@ Power Query imports the GL actuals and budget exports, unpivots the month-by-mon
 
 ## Code
 
-- [power-query.m](power-query.m): 6 queries
+- [power-query.pq](power-query.pq): 6 queries
 - [measures.dax](measures.dax): 13 measures
 
 The data is simulated. The `DataFolder` parameter in the Power Query file holds the path to the source files.

@@ -12,7 +12,7 @@ Power Query cleans the consolidated trial balance and maps each company to its b
 
 ## Code
 
-- [power-query.m](power-query.m): 7 queries
+- [power-query.pq](power-query.pq): 7 queries
 - [measures.dax](measures.dax): 4 measures
 
 The data is simulated. The `DataFolder` parameter in the Power Query file holds the path to the source files.

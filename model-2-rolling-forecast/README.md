@@ -12,7 +12,7 @@ Extends Model 1’s data model. A Power Query forecast query projects each open 
 
 ## Code
 
-- [power-query.m](power-query.m): 8 queries
+- [power-query.pq](power-query.pq): 8 queries
 - [measures.dax](measures.dax): 19 measures
 
 The data is simulated. The `DataFolder` parameter in the Power Query file holds the path to the source files.

@@ -12,6 +12,6 @@ Built entirely in Power Query. Group By totals the accrued expense journal lines
 
 ## Code
 
-- [power-query.m](power-query.m): 6 queries
+- [power-query.pq](power-query.pq): 6 queries
 
 The data is simulated. The `DataFolder` parameter in the Power Query file holds the path to the source files.
