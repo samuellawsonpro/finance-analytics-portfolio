@@ -1,0 +1,40 @@
+// Table: Fact_C100
+
+Actual =
+    CALCULATE(SUM(Fact_C100[Amount]), Fact_C100[Measure] = "Actual")
+
+Last Closed Date =
+    CALCULATE(MAX(Fact_C100[Period Date]), ALL(Fact_C100), Fact_C100[Measure] = "Actual")
+
+Closed Months =
+    CALCULATE(DISTINCTCOUNT(Fact_C100[Period Date]), ALL(Fact_C100), Fact_C100[Measure] = "Actual")
+
+Budget =
+    VAR LastClosed = [Last Closed Date] RETURN CALCULATE(SUM(Fact_C100[Amount]), Fact_C100[Measure] = "Budget", Fact_C100[Period Date] <= LastClosed)
+
+Variance =
+    [Actual] - [Budget]
+
+Variance % =
+    DIVIDE([Variance], ABS([Budget]))
+
+Abs Variance =
+    IF(NOT ISBLANK([Variance]), ABS([Variance]))
+
+Abs Variance % =
+    IF(NOT ISBLANK([Variance %]), ABS([Variance %]))
+
+Fav/Unfav =
+    VAR v = [Variance] VAR t = IF(HASONEVALUE(Fact_C100[Account Type]), VALUES(Fact_C100[Account Type])) RETURN IF(ISBLANK(v) || v = 0, BLANK(), IF(t = "Revenue", IF(v > 0, "Favorable", "Unfavorable"), IF(t = "Expense", IF(v < 0, "Favorable", "Unfavorable"))))
+
+Dollar Threshold =
+    50000 * [Closed Months]
+
+Over Threshold =
+    IF([Abs Variance] >= [Dollar Threshold] || [Abs Variance %] >= 0.05, 1)
+
+Timing or Permanent =
+    IF([Over Threshold] = 1, "TBD/Investigate")
+
+Explanation =
+    IF([Over Threshold] = 1, "TBD/Investigate")

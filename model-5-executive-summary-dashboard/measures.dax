@@ -1,0 +1,117 @@
+// Table: Fact_C100
+
+Actual =
+    CALCULATE(SUM(Fact_C100[Amount]), Fact_C100[Measure] = "Actual")
+
+Last Closed Date =
+    CALCULATE(MAX(Fact_C100[Period Date]), ALL(Fact_C100), Fact_C100[Measure] = "Actual")
+
+Closed Months =
+    CALCULATE(DISTINCTCOUNT(Fact_C100[Period Date]), ALL(Fact_C100), Fact_C100[Measure] = "Actual")
+
+Budget =
+    VAR LastClosed = [Last Closed Date] RETURN CALCULATE(SUM(Fact_C100[Amount]), Fact_C100[Measure] = "Budget", Fact_C100[Period Date] <= LastClosed)
+
+Variance =
+    [Actual] - [Budget]
+
+Variance % =
+    DIVIDE([Variance], ABS([Budget]))
+
+Abs Variance =
+    IF(NOT ISBLANK([Variance]), ABS([Variance]))
+
+Abs Variance % =
+    IF(NOT ISBLANK([Variance %]), ABS([Variance %]))
+
+Fav/Unfav =
+    VAR v = [Variance] VAR t = IF(HASONEVALUE(Fact_C100[Account Type]), VALUES(Fact_C100[Account Type])) RETURN IF(ISBLANK(v) || v = 0, BLANK(), IF(t = "Revenue", IF(v > 0, "Favorable", "Unfavorable"), IF(t = "Expense", IF(v < 0, "Favorable", "Unfavorable"))))
+
+Dollar Threshold =
+    50000 * [Closed Months]
+
+Over Threshold =
+    IF([Abs Variance] >= [Dollar Threshold] || [Abs Variance %] >= 0.05, 1)
+
+Timing or Permanent =
+    IF([Over Threshold] = 1, "TBD/Investigate")
+
+Explanation =
+    IF([Over Threshold] = 1, "TBD/Investigate")
+
+Revenue YTD =
+    CALCULATE([Actual], Fact_C100[Account Type] = "Revenue")
+
+Expense YTD =
+    CALCULATE([Actual], Fact_C100[Account Type] = "Expense")
+
+Surplus YTD =
+    [Revenue YTD] - [Expense YTD]
+
+Surplus Budget YTD =
+    CALCULATE([Budget], Fact_C100[Account Type] = "Revenue") - CALCULATE([Budget], Fact_C100[Account Type] = "Expense")
+
+Surplus vs Budget =
+    [Surplus YTD] - [Surplus Budget YTD]
+
+Subtitle =
+    "Year to date through " & FORMAT([Last Closed Date], "mmm-yy") & ", C100 (University - Coral Gables). Full-year figures are actuals plus Model 2's forecast for the open months."
+
+// Table: Forecast
+
+Actual YTD =
+    CALCULATE(SUM(Forecast[Amount]), Forecast[Measure] = "Actual")
+
+Forecast Remaining =
+    CALCULATE(SUM(Forecast[Amount]), Forecast[Measure] = "Forecast")
+
+Full-Year Projection =
+    [Actual YTD] + [Forecast Remaining]
+
+Full-Year Budget =
+    CALCULATE(SUM(Forecast[Amount]), Forecast[Measure] = "Budget")
+
+Projected Variance =
+    [Full-Year Projection] - [Full-Year Budget]
+
+Projected Fav/Unfav =
+    VAR v = [Projected Variance]
+    VAR t = IF(HASONEVALUE(Forecast[Account Type]), VALUES(Forecast[Account Type]))
+    RETURN
+        IF(ISBLANK(v), BLANK(),
+            IF(t = "Revenue", IF(v >= 0, "Favorable", "Unfavorable"),
+                IF(t = "Expense", IF(v > 0, "Unfavorable", "Favorable"))))
+
+Projected Surplus =
+    CALCULATE([Full-Year Projection], Forecast[Account Type] = "Revenue") - CALCULATE([Full-Year Projection], Forecast[Account Type] = "Expense")
+
+Budget Surplus FY =
+    CALCULATE([Full-Year Budget], Forecast[Account Type] = "Revenue") - CALCULATE([Full-Year Budget], Forecast[Account Type] = "Expense")
+
+Monthly Surplus =
+    CALCULATE(SUM(Forecast[Amount]), Forecast[Account Type] = "Revenue") - CALCULATE(SUM(Forecast[Amount]), Forecast[Account Type] = "Expense")
+
+// Table: Plan_vs_PY
+
+FY27 Budget =
+    CALCULATE(SUM(Plan_vs_PY[Amount]), Plan_vs_PY[Year] = "FY2027 Budget")
+
+FY26 Actual =
+    CALCULATE(SUM(Plan_vs_PY[Amount]), Plan_vs_PY[Year] = "FY2026 Actual")
+
+Change vs PY =
+    [FY27 Budget] - [FY26 Actual]
+
+Change % =
+    DIVIDE([Change vs PY], ABS([FY26 Actual]))
+
+FY27 Budget Surplus =
+    CALCULATE([FY27 Budget], Plan_vs_PY[Account Type] = "Revenue") - CALCULATE([FY27 Budget], Plan_vs_PY[Account Type] = "Expense")
+
+FY26 Actual Surplus =
+    CALCULATE([FY26 Actual], Plan_vs_PY[Account Type] = "Revenue") - CALCULATE([FY26 Actual], Plan_vs_PY[Account Type] = "Expense")
+
+// Calculated table
+
+Divisions =
+    DISTINCT(Fact_C100[Division])

@@ -1,0 +1,13 @@
+// Table: Ref_Entity
+
+Total Balance =
+    SUM(TrialBalance[Net Balance])
+
+Total Debits =
+    SUM(TrialBalance[Debit Balance])
+
+Total Credits =
+    SUM(TrialBalance[Credit Balance])
+
+Report Balance =
+    ROUND(SUMX(VALUES(TrialBalance[Section]), IF(TrialBalance[Section] = "Assets", [Total Balance], -[Total Balance])), 2)
